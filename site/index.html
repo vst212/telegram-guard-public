@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telegram Guard — Setup &amp; User Guide</title>
+<meta name="description" content="Setup guide for the Telegram Guard bot: keep it running, auto-restart on reboot, and how to use it in Telegram.">
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#121820; --panel2:#0e141b; --text:#e8eef5; --muted:#93a2b3;
+    --accent:#3aa0ff; --accent2:#7c5cff; --ok:#2ecf7a; --warn:#ffb020; --danger:#ff5c6c;
+    --border:#1e2733; --code:#0a0f14;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:radial-gradient(1200px 600px at 20% -10%, #142033 0%, var(--bg) 55%) fixed;
+    color:var(--text); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  a{color:var(--accent)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  header.top{
+    position:sticky; top:0; z-index:20; backdrop-filter:blur(10px);
+    background:rgba(11,15,20,.75); border-bottom:1px solid var(--border);
+  }
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px}
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 16px 2px rgba(58,160,255,.6)}
+  nav.links{display:flex;gap:18px;font-size:14px}
+  nav.links a{color:var(--muted);text-decoration:none;padding:6px 2px;border-bottom:2px solid transparent}
+  nav.links a:hover{color:var(--text);border-color:var(--accent)}
+  .hero{padding:64px 0 32px}
+  .badge{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--border);
+    padding:6px 12px;border-radius:999px;font-size:13px;color:var(--muted)}
+  .badge b{color:var(--ok)}
+  h1{font-size:clamp(28px,4vw,44px);line-height:1.15;margin:18px 0 10px;letter-spacing:-.02em}
+  h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:18px;max-width:700px}
+  .cta{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:10px;font-weight:600;
+    text-decoration:none;border:1px solid var(--border);transition:transform .15s ease, background .15s ease}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none}
+  .btn.primary:hover{transform:translateY(-1px)}
+  .btn.ghost{background:var(--panel);color:var(--text)}
+  .btn.ghost:hover{background:var(--panel2)}
+  section{padding:46px 0;border-top:1px solid var(--border)}
+  section h2{font-size:26px;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+  section .lead{color:var(--muted);margin-bottom:26px;max-width:760px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+  .card h3{margin:0 0 8px;font-size:16px}
+  .card p{margin:0;color:var(--muted);font-size:14px}
+  .steps{counter-reset:step}
+  .step{position:relative;padding:0 0 28px 46px;border-left:2px solid var(--border);margin-left:14px}
+  .step:last-child{border-color:transparent;padding-bottom:0}
+  .step::before{
+    counter-increment:step;content:counter(step);position:absolute;left:-15px;top:0;
+    width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;
+  }
+  .step h3{margin:2px 0 8px;font-size:17px}
+  .step p{color:var(--muted);margin:0 0 10px}
+  pre{background:var(--code);border:1px solid var(--border);border-radius:10px;padding:14px 16px;overflow:auto;font-size:13.5px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .inline-code{background:var(--code);border:1px solid var(--border);padding:1px 7px;border-radius:6px;font-size:.92em}
+  .copybox{position:relative}
+  .copybox button{
+    position:absolute;top:8px;right:8px;background:var(--panel2);border:1px solid var(--border);
+    color:var(--muted);font-size:12px;padding:5px 9px;border-radius:6px;cursor:pointer;
+  }
+  .copybox button:hover{color:var(--text);border-color:var(--accent)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border)}
+  th{color:var(--muted);font-weight:600;font-size:13px}
+  td code{color:var(--accent)}
+  .note{display:flex;gap:12px;background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--accent);
+    border-radius:10px;padding:14px 16px;margin:16px 0}
+  .note.warn{border-left-color:var(--warn)}
+  .note.ok{border-left-color:var(--ok)}
+  .note b{white-space:nowrap}
+  .tag{display:inline-block;background:var(--panel2);border:1px solid var(--border);border-radius:6px;
+    padding:2px 8px;font-size:12px;color:var(--muted);margin-right:6px}
+  .cmd-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+  .cmd{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:13.5px}
+  .cmd b{color:var(--accent)}
+  footer{padding:34px 0 60px;color:var(--muted);font-size:13px;text-align:center}
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+  .toc a{background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:6px 14px;font-size:13px;text-decoration:none;color:var(--muted)}
+  .toc a:hover{color:var(--text);border-color:var(--accent)}
+  @media (max-width:640px){ nav.links{display:none} }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap topbar">
+    <div class="brand"><span class="dot"></span> Telegram&nbsp;Guard</div>
+    <nav class="links">
+      <a href="#status">Keep it running</a>
+      <a href="#deploy">Deploy this page</a>
+      <a href="#telegram">Use in Telegram</a>
+      <a href="#commands">Commands</a>
+      <a href="#troubleshoot">Troubleshoot</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap hero">
+  <span class="badge">🛡 <b>Guide</b> — self-hosted anti-spam bot, Rose + Shieldy + Combot features</span>
+  <h1>Keep <span>Telegram Guard</span> running 24/7<br>— and use it right in Telegram.</h1>
+  <p class="sub">This page explains how the bot stays alive after a computer restart, how to publish
+     this exact guide publicly (e.g. on Cloudflare Pages), and every command your group admins need.</p>
+  <div class="cta">
+    <a class="btn primary" href="#status">✅ Auto-start setup</a>
+    <a class="btn ghost" href="#deploy">☁️ Publish this page</a>
+    <a class="btn ghost" href="#telegram">✈️ Telegram guide</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="toc">
+    <a href="#status">1. Is it running?</a>
+    <a href="#autostart">2. Auto-restart on reboot</a>
+    <a href="#deploy">3. Publish this page (Cloudflare)</a>
+    <a href="#telegram">4. Set it up in Telegram</a>
+    <a href="#commands">5. Command cheat-sheet</a>
+    <a href="#troubleshoot">6. Troubleshooting</a>
+  </div>
+</div>
+
+<section id="status">
+  <div class="wrap">
+    <h2>1. 🟢 Is the bot currently running?</h2>
+    <p class="lead">If you started it manually with <span class="inline-code">python bot.py</span> in a terminal,
+      it will stop the moment that terminal closes or the machine reboots — it will
+      <b>not</b> come back by itself. To make it permanent, install it as a system service (next step).</p>
+
+    <div class="note warn">
+      <b>⚠️ Quick check</b>
+      <span>Run <span class="inline-code">sudo systemctl status telegram-guard</span> — if you see
+      <code>could not be found</code>, the auto-start service isn't installed yet. Follow step 2 below.</span>
+    </div>
+  </div>
+</section>
+
+<section id="autostart">
+  <div class="wrap">
+    <h2>2. 🔁 Make it auto-start &amp; auto-restart</h2>
+    <p class="lead">The project ships a ready-made <code>systemd</code> service plus a one-shot installer script
+      in the <code>systemd/</code> folder. systemd is the standard Linux service manager — once installed, it will:</p>
+
+    <div class="grid">
+      <div class="card"><h3>🖥 Start on boot</h3><p>Launches automatically when the computer/server powers on — no login or terminal needed.</p></div>
+      <div class="card"><h3>♻️ Restart on crash</h3><p><code>Restart=always</code> means if the bot process ever dies, systemd relaunches it within 5 seconds.</p></div>
+      <div class="card"><h3>📜 Central logs</h3><p>All output goes to the system journal — view it anytime with <code>journalctl</code>.</p></div>
+    </div>
+
+    <div class="steps" style="margin-top:30px">
+      <div class="step">
+        <h3>Fill in your bot token</h3>
+        <p>Inside the project folder, create your <code>.env</code> if you haven't already:</p>
+        <div class="copybox">
+          <pre><code>cp .env.example .env
+nano .env   # set BOT_TOKEN=123456:AAA... (from @BotFather)</code></pre>
+          <button onclick="copyCode(this)">Copy</button>
+        </div>
+      </div>
+      <div class="step">
+        <h3>Run the installer (one time)</h3>
+        <p>This copies the service file into systemd, enables it, and starts the bot immediately:</p>
+        <div class="copybox">
+          <pre><code>cd telegram-guard-public
+sudo bash systemd/install.sh</code></pre>
+          <button onclick="copyCode(this)">Copy</button>
+        </div>
+        <p>That's it — reboot your machine right now if you like, the bot will come back on its own.</p>
+      </div>
+      <div class="step">
+        <h3>Everyday commands</h3>
+        <table>
+          <tr><th>Action</th><th>Command</th></tr>
+          <tr><td>Check it's alive</td><td><code>sudo systemctl status telegram-guard</code></td></tr>
+          <tr><td>Live logs</td><td><code>sudo journalctl -u telegram-guard -f</code></td></tr>
+          <tr><td>Restart (after editing code/.env)</td><td><code>sudo systemctl restart telegram-guard</code></td></tr>
+          <tr><td>Stop</td><td><code>sudo systemctl stop telegram-guard</code></td></tr>
+          <tr><td>Disable auto-start</td><td><code>sudo systemctl disable telegram-guard</code></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="note ok">
+      <b>✅ Result</b>
+      <span>Power outage, reboot, or crash — systemd brings the bot back up automatically. No manual restarts, ever.</span>
+    </div>
+  </div>
+</section>
+
+<section id="deploy">
+  <div class="wrap">
+    <h2>3. ☁️ Put this guide online (free, Cloudflare Pages)</h2>
+    <p class="lead">This file (<code>site/index.html</code>) is a single static page — no build step, no server.
+      You can publish it publicly in under two minutes so your team/mods can bookmark it.</p>
+
+    <div class="steps">
+      <div class="step">
+        <h3>Option A — Drag &amp; drop (fastest, no git needed)</h3>
+        <p>Go to <a href="https://dash.cloudflare.com/?to=/:account/pages" target="_blank" rel="noopener">Cloudflare Dashboard → Workers &amp; Pages → Create → Pages → Upload assets</a>,
+        then drag in the <code>site</code> folder (just this <code>index.html</code>). Cloudflare gives you a
+        free URL like <code>telegram-guard.pages.dev</code> instantly.</p>
+      </div>
+      <div class="step">
+        <h3>Option B — Connect a Git repo (auto-deploys on push)</h3>
+        <p>Push this project to GitHub/GitLab, then in Cloudflare Pages choose
+        <b>Connect to Git</b> → select the repo → set <b>Build output directory</b> to <code>site</code>
+        (leave the build command empty, it's plain HTML) → Deploy.</p>
+      </div>
+      <div class="step">
+        <h3>Option C — Cloudflare Wrangler CLI</h3>
+        <div class="copybox">
+          <pre><code>npm install -g wrangler
+wrangler pages deploy site --project-name telegram-guard-guide</code></pre>
+          <button onclick="copyCode(this)">Copy</button>
+        </div>
+      </div>
+      <div class="step">
+        <h3>Custom domain (optional)</h3>
+        <p>In the Pages project → <b>Custom domains</b> → add e.g. <code>guide.yourdomain.com</code> if the
+        domain's DNS already lives on Cloudflare. It auto-provisions HTTPS.</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <b>ℹ️ Note</b>
+      <span>Cloudflare Pages only hosts this <em>static guide page</em> — the bot itself must keep running
+      on your own machine/server (step 2). Pages can't run the Python process for you.</span>
+    </div>
+  </div>
+</section>
+
+<section id="telegram">
+  <div class="wrap">
+    <h2>4. ✈️ Set it up inside Telegram</h2>
+
+    <div class="steps">
+      <div class="step">
+        <h3>Add the bot to your group</h3>
+        <p>Open your bot's profile (<code>@YourBotUsername</code>) → <b>Add to Group</b>, or from the group:
+        <b>⋮ menu → Add members</b> → search your bot's username.</p>
+      </div>
+      <div class="step">
+        <h3>Promote it to admin</h3>
+        <p>Group name → <b>Administrators → Add Admin</b> → select the bot. Enable at least:</p>
+        <div class="cmd-list">
+          <div class="cmd">✅ Ban users <i>(mute/kick/ban/CAPTCHA)</i></div>
+          <div class="cmd">✅ Delete messages <i>(locks, blocklists, strict CAPTCHA)</i></div>
+          <div class="cmd">✅ Pin messages <i>(for /pin)</i></div>
+          <div class="cmd">✅ Invite users via link <i>(approve join requests)</i></div>
+        </div>
+      </div>
+      <div class="step">
+        <h3>Set your language</h3>
+        <p>Send <span class="inline-code">/lang</span> in the group (or in a DM with the bot) and tap your
+        language from the button grid — 21 languages supported, including 简体中文 and 繁體中文.</p>
+      </div>
+      <div class="step">
+        <h3>Turn on the essentials</h3>
+        <div class="copybox">
+<pre><code>/captcha math          → new members solve a math button CAPTCHA
+/antiflood on           → mutes spam/flood senders automatically
+/antiraid on            → detects mass-join raids and locks down
+/cas on                 → auto-bans known spam accounts (Combot list)
+/setwelcome Hi {first}! → custom welcome message
+/rules                  → shows your group rules (set with /setrules)</code></pre>
+          <button onclick="copyCode(this)">Copy</button>
+        </div>
+      </div>
+      <div class="step">
+        <h3>Check everything at a glance</h3>
+        <p>Send <span class="inline-code">/settings</span> in the group any time to see the live configuration,
+        or <span class="inline-code">/help</span> for a localized quick guide (<span class="inline-code">/helpall</span> for the full English command book).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="commands">
+  <div class="wrap">
+    <h2>5. 📋 Command cheat-sheet</h2>
+    <p class="lead">The most-used ones — full list via <span class="inline-code">/helpall</span> in the bot.</p>
+    <div class="cmd-list">
+      <div class="cmd"><b>/captcha</b> math|text|logic|pattern|scramble|sequence|emoji|off</div>
+      <div class="cmd"><b>/underattack</b> [10m] / off</div>
+      <div class="cmd"><b>/warn</b> · <b>/mute</b> · <b>/ban</b> · <b>/kick</b></div>
+      <div class="cmd"><b>/tban</b> 1d · <b>/tmute</b> 1h</div>
+      <div class="cmd"><b>/lock</b> urls|media|... · <b>/unlock</b></div>
+      <div class="cmd"><b>/addblocklist</b> word</div>
+      <div class="cmd"><b>/filter</b> keyword text · <b>/stop</b> keyword</div>
+      <div class="cmd"><b>/save</b> name text → <b>#name</b> to view</div>
+      <div class="cmd"><b>/newfed</b> · <b>/joinfed</b> · <b>/fban</b></div>
+      <div class="cmd"><b>/report</b> (reply to a message)</div>
+      <div class="cmd"><b>/approve</b> — exempt a trusted user</div>
+      <div class="cmd"><b>/stats</b> · <b>/top</b> · <b>/me</b></div>
+      <div class="cmd"><b>/lang</b> — change language</div>
+      <div class="cmd"><b>/settings</b> — view current config</div>
+    </div>
+  </div>
+</section>
+
+<section id="troubleshoot">
+  <div class="wrap">
+    <h2>6. 🛠 Troubleshooting</h2>
+    <table>
+      <tr><th>Symptom</th><th>Fix</th></tr>
+      <tr><td>Bot doesn't respond at all</td><td><code>sudo journalctl -u telegram-guard -n 50</code> — check for a bad <code>BOT_TOKEN</code> in <code>.env</code></td></tr>
+      <tr><td>CAPTCHA/mute/ban commands fail</td><td>Bot isn't admin, or is missing the <b>Ban users</b>/<b>Delete messages</b> rights</td></tr>
+      <tr><td>Service not found</td><td>Run <code>sudo bash systemd/install.sh</code> from the project folder</td></tr>
+      <tr><td>Changes to code/.env not applied</td><td><code>sudo systemctl restart telegram-guard</code></td></tr>
+      <tr><td>Multiple bot instances / "Conflict" error</td><td>Only one process may poll the same token — stop any manually-run copy first</td></tr>
+    </table>
+  </div>
+</section>
+
+<footer>
+  Telegram Guard Public Edition — free public group protection (Rose + Shieldy + Combot features), 21 languages.
+</footer>
+
+<script>
+function copyCode(btn){
+  const code = btn.previousElementSibling.innerText;
+  navigator.clipboard.writeText(code).then(()=>{
+    const old = btn.textContent; btn.textContent = "Copied!";
+    setTimeout(()=>btn.textContent = old, 1500);
+  });
+}
+</script>
+</body>
+</html>

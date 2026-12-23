@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+guard.db
+guard.db-wal
+guard.db-shm
